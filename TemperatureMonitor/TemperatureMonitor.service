@@ -1,0 +1,18 @@
+[Unit]
+Description=Temperature Monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=temp
+Group=temp
+WorkingDirectory=/home/temp/temp-sandbox/TemperatureMonitor/publish
+Environment=DOTNET_ROOT=/home/temp/.dotnet
+Environment=PATH=/home/temp/.dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+ExecStart=/home/temp/temp-sandbox/TemperatureMonitor/publish/TemperatureMonitor
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
