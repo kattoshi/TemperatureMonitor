@@ -1,0 +1,16 @@
+# .NET build output
+**/bin/
+**/obj/
+
+# Runtime data
+*.db
+*.db-shm
+*.db-wal
+
+# Local installer and temporary files
+dotnet-install.sh
+.tmp-dotnet/
+
+# Editor and OS files
+.vscode/
+.DS_Store
