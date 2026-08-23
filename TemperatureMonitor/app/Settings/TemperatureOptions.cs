@@ -23,7 +23,7 @@ public sealed class TemperatureOptions
         var configured = config.GetSection("SensorIds").Get<string[]>();
         var sensorIds = (configured is { Length: > 0 }
             ? configured
-            : new[] { "28-000000012f4b", "28-00000001482f" })
+            : new[] { "28-000000012f4b" })
             .Distinct(StringComparer.Ordinal)
             .ToArray();
 

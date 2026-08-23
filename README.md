@@ -115,8 +115,7 @@ ListenUrl=http://0.0.0.0:5001 ./TemperatureMonitor
 
 | 設定 | 既定値 | 説明 |
 | --- | --- | --- |
-| `SensorIds__0` | `28-000000012f4b` | 1個目のセンサーID |
-| `SensorIds__1` | `28-00000001482f` | 2個目のセンサーID |
+| `SensorIds__0` | `28-000000012f4b` | センサーID |
 | `DatabasePath` | アプリケーションフォルダーの `temperature.db` | SQLiteファイル |
 | `SamplingIntervalMinutes` | `10` | 時計境界の間隔（分） |
 | `ListenUrl` | `http://0.0.0.0:5000` | HTTP待ち受けURL |
