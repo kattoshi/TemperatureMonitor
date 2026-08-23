@@ -10,13 +10,25 @@ public sealed class SqliteTemperatureRepository(string dbPath) : ITemperatureRep
 {
     private readonly string _connectionString = $"Data Source={dbPath}";
 
+    /// <summary>WALモードとNORMAL同期を設定した接続を開きます（突然の電源断時のDB破損対策）。</summary>
+    private async Task<SqliteConnection> OpenConnectionAsync(CancellationToken ct = default)
+    {
+        var conn = new SqliteConnection(_connectionString);
+        await conn.OpenAsync(ct);
+
+        await using var pragmaCmd = conn.CreateCommand();
+        pragmaCmd.CommandText = "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;";
+        await pragmaCmd.ExecuteNonQueryAsync(ct);
+
+        return conn;
+    }
+
     /// <summary>温度テーブルと検索用インデックスを作成します。</summary>
     public async Task InitializeAsync()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(dbPath) ?? ".");
 
-        await using var conn = new SqliteConnection(_connectionString);
-        await conn.OpenAsync();
+        await using var conn = await OpenConnectionAsync();
 
         var sql = @"
 CREATE TABLE IF NOT EXISTS temperatures (
@@ -36,8 +48,7 @@ ON temperatures(sensor_id, measured_at_utc DESC);";
     /// <summary>温度データをUTC時刻でSQLiteへ追加します。</summary>
     public async Task InsertAsync(string sensorId, DateTimeOffset measuredAtUtc, double tempC, CancellationToken ct)
     {
-        await using var conn = new SqliteConnection(_connectionString);
-        await conn.OpenAsync(ct);
+        await using var conn = await OpenConnectionAsync(ct);
 
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
@@ -57,8 +68,7 @@ VALUES($sensorId, $measuredAtUtc, $tempC);";
         var ids = sensorIds.Distinct(StringComparer.Ordinal).ToArray();
         var all = new List<TemperatureRecord>(ids.Length);
 
-        await using var conn = new SqliteConnection(_connectionString);
-        await conn.OpenAsync();
+        await using var conn = await OpenConnectionAsync();
 
         foreach (var sensorId in ids)
         {
@@ -97,8 +107,7 @@ LIMIT 1;";
             return Array.Empty<TemperatureRecord>();
         }
 
-        await using var conn = new SqliteConnection(_connectionString);
-        await conn.OpenAsync();
+        await using var conn = await OpenConnectionAsync();
 
         await using var cmd = conn.CreateCommand();
 
